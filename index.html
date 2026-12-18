@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#090d18" />
+  <meta name="description" content="Beat Streets — Fadi contre les Brainrots. Un beat'em up arcade jouable dans le navigateur." />
+  <title>BEAT STREETS // FADI VS BRAINROTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top"><span class="brand-mark">BS</span><span>BEAT<span class="accent">STREETS</span><small>ARCADE DIVISION / 01</small></span></a>
+      <div class="top-right"><span class="live-dot"></span> ARCADE BUILD <span class="version">WEB 0.1</span></div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">THE CITY IS COOKED // 2026</p>
+        <h1>FADI <span>VS</span><br>BRAINROTS</h1>
+        <p class="intro">La ville est envahie. Fadi est le dernier rempart. Envoie les Brainrots au tapis et nettoie les rues.</p>
+        <div class="hero-actions">
+          <button class="primary" id="playBtn"><span>▶</span> LANCER LE COMBAT</button>
+          <button class="secondary" id="howBtn">COMMANDES</button>
+        </div>
+        <div class="mini-stats"><div><b>04</b><span>ENNEMIS</span></div><i></i><div><b>01</b><span>HÉROS</span></div><i></i><div><b>∞</b><span>CHAOS</span></div></div>
+      </div>
+      <div class="hero-art" aria-label="Les quatre Brainrots du jeu">
+        <div class="art-glow"></div>
+        <div class="enemy-art cup"><img src="assets/brainrot_cup.png" alt="Brainrot tasse"><span>01 / CUP</span></div>
+        <div class="enemy-art shark"><img src="assets/brainrot_shark.png" alt="Brainrot requin"><span>02 / SHARK</span></div>
+        <div class="enemy-art monkey"><img src="assets/brainrot_monkey.png" alt="Brainrot singe banane"><span>03 / BANANA</span></div>
+        <div class="enemy-art croc"><img src="assets/brainrot_croc.png" alt="Brainrot crocodile avion"><span>04 / BOSS</span></div>
+        <div class="hero-stamp">NO<br>PEACE<br><b>JUST<br>BEATS</b></div>
+      </div>
+    </section>
+
+    <section class="game-section" id="game">
+      <div class="section-heading"><div><p class="eyebrow">01 / THE ARENA</p><h2>ZONE DE COMBAT</h2></div><span class="keyboard-hint">PC ONLY <b>·</b> KEYBOARD READY</span></div>
+      <div class="game-frame">
+        <div class="game-hud"><div class="player-hud"><div class="avatar"><img src="assets/fadi.png" alt="Fadi"></div><div><small>PLAYER 01</small><b>FADI</b><div class="bar"><i id="healthFill"></i></div></div></div><div class="wave-hud"><small>WAVE</small><b id="waveValue">01</b></div><div class="score-hud"><small>SCORE</small><b id="scoreValue">000000</b></div></div>
+        <div class="canvas-wrap"><canvas id="gameCanvas" width="960" height="500" aria-label="Zone de jeu Beat Streets"></canvas><div class="overlay" id="gameOverlay"><div class="overlay-card"><p class="eyebrow">READY, FIGHT!</p><h3 id="overlayTitle">LA RUE T'ATTEND.</h3><p id="overlayText">Lance une partie et montre aux Brainrots qui commande.</p><button class="primary" id="overlayBtn">▶ JOUER</button></div></div><div class="toast" id="toast">K.O. !</div></div>
+        <div class="game-footer"><span><i class="live-dot"></i> <b id="statusText">EN ATTENTE</b></span><span>BEST SCORE <b id="bestScore">000000</b></span><span>BUILD 0.1.0</span></div>
+      </div>
+      <div class="controls-grid" id="controls">
+        <div class="control-card"><span class="control-icon">⌨</span><div><b>SE DÉPLACER</b><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches</p></div></div>
+        <div class="control-card"><span class="control-icon">✦</span><div><b>FRAPPER</b><p><kbd>ESPACE</kbd> attaque au corps-à-corps</p></div></div>
+        <div class="control-card"><span class="control-icon">⚡</span><div><b>DASH</b><p><kbd>SHIFT</kbd> esquive rapide</p></div></div>
+        <div class="control-card"><span class="control-icon">Ⅱ</span><div><b>PAUSE</b><p><kbd>P</kbd> mettre en pause</p></div></div>
+      </div>
+    </section>
+
+    <section class="roster"><div class="section-heading"><div><p class="eyebrow">02 / ENEMY DATABASE</p><h2>LES CASSOS À DÉGOMMER</h2></div></div><div class="roster-grid">
+      <article><img src="assets/brainrot_cup.png" alt="Tasse"><div><small>01 / BASIC</small><h3>CAPPUCCINO BRAWLER</h3><p>Petit, pas très malin, mais il vient en groupe.</p></div></article>
+      <article><img src="assets/brainrot_monkey.png" alt="Singe banane"><div><small>02 / GRUNT</small><h3>BANANA MONKEY</h3><p>Le classique. Il cogne fort et ne lâche rien.</p></div></article>
+      <article><img src="assets/brainrot_shark.png" alt="Requin"><div><small>03 / RUNNER</small><h3>TRALALERO SHARK</h3><p>Rapide. Beaucoup trop rapide. Garde tes distances.</p></div></article>
+      <article><img src="assets/brainrot_croc.png" alt="Crocodile avion"><div><small>04 / BOSS</small><h3>CROCO JET</h3><p>Le boss. Une énorme barre de vie et zéro pitié.</p></div></article>
+    </div></section>
+    <footer><span>BEAT STREETS // FAN WEB BUILD</span><span>MADE FOR THE CHAOS <b>✦</b></span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
