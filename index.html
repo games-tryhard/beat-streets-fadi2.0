@@ -44,13 +44,22 @@
       <div class="game-frame">
         <div class="game-hud"><div class="player-hud"><div class="avatar"><img src="assets/fadi.png" alt="Fadi"></div><div><small>PLAYER 01</small><b>FADI</b><div class="bar"><i id="healthFill"></i></div></div></div><div class="wave-hud"><small>WAVE</small><b id="waveValue">01</b></div><div class="score-hud"><small>SCORE</small><b id="scoreValue">000000</b></div></div>
         <div class="canvas-wrap"><canvas id="gameCanvas" width="960" height="500" aria-label="Zone de jeu Beat Streets"></canvas><div class="overlay" id="gameOverlay"><div class="overlay-card"><p class="eyebrow">READY, FIGHT!</p><h3 id="overlayTitle">LA RUE T'ATTEND.</h3><p id="overlayText">Lance une partie et montre aux Brainrots qui commande.</p><button class="primary" id="overlayBtn">▶ JOUER</button></div></div><div class="toast" id="toast">K.O. !</div></div>
-        <div class="game-footer"><span><i class="live-dot"></i> <b id="statusText">EN ATTENTE</b></span><span>BEST SCORE <b id="bestScore">000000</b></span><span>BUILD 0.1.0</span></div>
+        <div class="game-footer"><span><i class="live-dot"></i> <b id="statusText">EN ATTENTE</b></span><span>BEST SCORE <b id="bestScore">000000</b></span><span>BUILD 0.2.0</span></div>
+        <div class="build-toolbar" aria-label="Construction">
+          <div class="build-label"><b>MODE CONSTRUCTION</b><small>MATÉRIAUX ILLIMITÉS ∞</small></div>
+          <button class="build-button" id="buildToggle" type="button">B / ACTIVER</button>
+          <button class="build-button selected" data-build-type="wall" type="button">1 / MUR</button>
+          <button class="build-button" data-build-type="floor" type="button">2 / SOL</button>
+        </div>
       </div>
       <div class="controls-grid" id="controls">
         <div class="control-card"><span class="control-icon">⌨</span><div><b>SE DÉPLACER</b><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches</p></div></div>
-        <div class="control-card"><span class="control-icon">✦</span><div><b>FRAPPER</b><p><kbd>ESPACE</kbd> attaque au corps-à-corps</p></div></div>
+        <div class="control-card"><span class="control-icon">✦</span><div><b>FRAPPER / COMBO</b><p><kbd>ESPACE</kbd> enchaîner jusqu'à 3 coups</p></div></div>
+        <div class="control-card"><span class="control-icon">💥</span><div><b>FRAPPE PUISSANTE</b><p><kbd>F</kbd> gros dégâts + détruit les murs</p></div></div>
         <div class="control-card"><span class="control-icon">⚡</span><div><b>DASH</b><p><kbd>SHIFT</kbd> esquive rapide</p></div></div>
         <div class="control-card"><span class="control-icon">Ⅱ</span><div><b>PAUSE</b><p><kbd>P</kbd> mettre en pause</p></div></div>
+        <div class="control-card"><span class="control-icon">🧱</span><div><b>CONSTRUIRE</b><p><kbd>B</kbd> mode · <kbd>1</kbd> mur · <kbd>2</kbd> sol · clic gauche placer</p></div></div>
+        <div class="control-card"><span class="control-icon">⌫</span><div><b>DÉTRUIRE</b><p>Clic droit sur une pièce pour la retirer</p></div></div>
       </div>
     </section>
 

@@ -1,23 +1,33 @@
 # Beat Streets — Fadi vs Brainrots (Web)
 
-Version navigateur autonome en HTML/CSS/JavaScript. Aucun serveur ni dépendance npm nécessaire.
+Version navigateur HTML/CSS/JavaScript, sans dépendance npm.
 
-## Lancer en local
+## Lancer
+Ouvrir `index.html` dans Chrome, Edge ou Firefox, ou publier le dossier sur Vercel.
 
-Ouvrir `index.html` dans un navigateur moderne (Chrome, Edge ou Firefox). Pour éviter les restrictions locales sur les images, il est préférable d'utiliser un petit serveur local, ou de publier le dossier sur Vercel.
-
-## Commandes
+## Commandes PC
 - Déplacement : `W A S D` ou flèches
-- Attaque : `Espace`
+- Combo de frappes : `Espace` (enchaîner les coups)
+- Frappe puissante : `F` (gros dégâts et dégâts aux murs)
 - Dash : `Maj`
 - Pause : `P`
+- Activer/désactiver construction : `B`
+- Choisir un mur : `1`
+- Choisir un sol : `2`
+- Placer une pièce : clic gauche dans l'arène en mode construction
+- Retirer une pièce : clic droit sur la pièce
 
-## Déployer sur Vercel
-1. Créer un dépôt GitHub et y téléverser le contenu de ce dossier (le fichier `index.html` doit être à la racine du dépôt).
-2. Sur Vercel, choisir **Add New → Project** puis importer ce dépôt.
-3. Framework Preset : **Other**.
-4. Build Command : laisser vide.
-5. Output Directory : `.` (ou laisser la valeur par défaut si Vercel détecte le site statique).
-6. Cliquer **Deploy**.
+## Construction
+- Murs et sols illimités, sans ressources.
+- Les murs bloquent le déplacement du héros et des Brainrots.
+- Les Brainrots peuvent attaquer les murs qui leur barrent la route.
+- La frappe puissante de Fadi endommage les murs.
+- Les sols sont des plateformes visuelles qui donnent un léger bonus de vitesse à Fadi.
 
-Ce projet est un port web arcade original inspiré de l'idée Beat Streets : il ne convertit pas automatiquement l'intégralité du moteur Python/Pygame du jeu source. Les assets du héros et des quatre Brainrots viennent du patch fourni. Les mécaniques présentes ici sont une première version web jouable.
+## Déploiement Vercel
+1. Téléverser le contenu de ce dossier dans la racine du dépôt GitHub.
+2. Dans Vercel, importer le dépôt (ou attendre le déploiement automatique après le commit).
+3. Framework Preset : `Other`; Build Command vide; Output Directory `.`.
+4. Déployer.
+
+Cette version est une adaptation web arcade. Elle ne remplace pas automatiquement le moteur Python/Pygame original.
