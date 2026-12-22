@@ -31,8 +31,40 @@
   function snap(v){return Math.round(v/48)*48;}
   function placeBuild(){if(state!=='play'||paused||!buildMode||!mouse.inside)return;const x=snap(mouse.x),y=snap(mouse.y+cameraY);if(x<24||x>936||y>floor+30||y<floor-2200)return;const type=buildType;const exists=builds.some(b=>b.type===type&&Math.abs(b.x-x)<18&&Math.abs(b.y-y)<18);if(exists)return;builds.push({type,x,y,hp:type==='wall'?5:4,dir:1});$('toast').textContent=type==='wall'?'MUR RENFORCÉ':type==='floor'?'PLATEFORME POSÉE':'RAMPE DÉPLOYÉE';$('toast').classList.remove('show');void $('toast').offsetWidth;$('toast').classList.add('show');}
   function removeBuild(){if(state!=='play'||paused||!mouse.inside)return;const x=snap(mouse.x),y=snap(mouse.y+cameraY);let best=-1,dist=1e9;builds.forEach((b,i)=>{const d=Math.hypot(b.x-x,b.y-y);if(d<dist){dist=d;best=i;}});if(best>=0&&dist<55){builds.splice(best,1);burst(x,y,'#50d9ff',10);}}
-  function blocked(x,y,r=18){return builds.some(b=>b.type==='wall'&&Math.abs(x-b.x)<25+r&&y>b.y-54-r&&y<b.y+8+r);}
-  function platformAt(x,feet,oldFeet){let best=null;for(const b of builds){if((b.type==='floor'||b.type==='ramp')&&Math.abs(x-b.x)<43&&oldFeet<=b.y-5+8&&feet>=b.y-18-4&&player.vy>=0){if(!best||b.y<best.y)best=b;}}return best;}
+  // Physical collision: player body is a rectangle, platforms are one-way surfaces.
+  const PLAYER_HALF=18, PLAYER_HEIGHT=92;
+  function wallOverlap(x,feet,b){
+    return Math.abs(x-b.x)<25+PLAYER_HALF && feet>b.y-54 && feet-PLAYER_HEIGHT<b.y+8;
+  }
+  function blocked(x,feet,r=PLAYER_HALF){
+    return builds.some(b=>b.type==='wall'&&Math.abs(x-b.x)<25+r&&feet>b.y-54&&feet-PLAYER_HEIGHT<b.y+8);
+  }
+  function platformSurface(b,x){
+    if(b.type==='floor') return b.y-17;
+    if(b.type==='wall') return b.y-54;
+    if(b.type==='ramp'){
+      const t=Math.max(0,Math.min(1,(x-(b.x-42))/74));
+      return (b.y+8)+(b.y-38-(b.y+8))*t;
+    }
+    return null;
+  }
+  function platformAt(x,feet,oldFeet){
+    let landing=null,landingY=Infinity;
+    for(const b of builds){
+      if(b.type==='wall'){
+        if(Math.abs(x-b.x)>25+PLAYER_HALF)continue;
+      } else if(b.type==='floor'){
+        if(Math.abs(x-b.x)>34+PLAYER_HALF)continue;
+      } else if(b.type==='ramp'){
+        if(x<b.x-42-PLAYER_HALF||x>b.x+32+PLAYER_HALF)continue;
+      } else continue;
+      const surface=platformSurface(b,Math.max(b.x-42,Math.min(b.x+32,x)));
+      if(player.vy>=0&&oldFeet<=surface+7&&feet>=surface-2&&surface<landingY){
+        landing=b;landingY=surface;
+      }
+    }
+    return landing?{build:landing,y:landingY}:null;
+  }
   canvas.addEventListener('mousemove',e=>{const p=canvasPoint(e);mouse={...p,inside:true};});
   canvas.addEventListener('mouseleave',()=>mouse.inside=false);
   canvas.addEventListener('mousedown',e=>{if(e.button===0)placeBuild();if(e.button===2)removeBuild();});
@@ -53,7 +85,7 @@
     ctx.fillStyle='#c7ff4512';ctx.fillRect(0,386-cameraY,960,5);
   }
   function drawFighter(obj,key,isPlayer=false){const im=images[key];const x=obj.x,y=obj.y;ctx.save();ctx.translate(x,y-(isPlayer?(obj.jumpHeight||0):0));if(obj.face<0)ctx.scale(-1,1);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,isPlayer?(obj.jumpHeight||0)+3:3,obj.w*.45,isPlayer&&obj.jumpHeight>0?5:8,0,0,Math.PI*2);ctx.fill();if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=obj.hit>0?.65:1;const w=isPlayer?64:obj.w,h=isPlayer?112:obj.h;ctx.drawImage(im,-w/2,-h,w,h);}else{ctx.fillStyle=isPlayer?'#c7ff45':'#ff477e';ctx.fillRect(-obj.w/2,-obj.h,obj.w,obj.h);}ctx.restore();if(!isPlayer&&obj.hp<obj.maxHp){ctx.fillStyle='#101827';ctx.fillRect(x-obj.w/2,y-obj.h-12,obj.w,5);ctx.fillStyle=obj.type==='croc'?'#ff477e':'#c7ff45';ctx.fillRect(x-obj.w/2,y-obj.h-12,obj.w*Math.max(0,obj.hp/obj.maxHp),5);}}
-  function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;ctx.clearRect(0,0,960,500);drawBackground();if(state==='play'&&!paused){let dx=0;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(dx){const nx=player.x+dx*245*dt;if(!blocked(nx,player.y,18))player.x=nx;player.face=Math.sign(dx);player.walk+=dt*12;}player.x=Math.max(24,Math.min(936,player.x));const oldFeet=player.y;player.vy+=1450*dt;player.y+=player.vy*dt;player.grounded=false;if(player.y>=floor){player.y=floor;player.vy=0;player.grounded=true;}const landed=platformAt(player.x,player.y,oldFeet);if(landed){player.y=landed.y-18;player.vy=0;player.grounded=true;}if(player.y<floor-2200)player.y=floor-2200;cameraY=Math.min(0,Math.max(-2100,player.y-300));player.attack=Math.max(0,player.attack-dt);player.dash=Math.max(0,player.dash-dt);player.invuln=Math.max(0,player.invuln-dt);comboTimer=Math.max(0,comboTimer-dt);heavyCooldown=Math.max(0,heavyCooldown-dt);ultimateCooldown=Math.max(0,ultimateCooldown-dt);screenFlash=Math.max(0,screenFlash-dt);
+  function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;ctx.clearRect(0,0,960,500);drawBackground();if(state==='play'&&!paused){let dx=0;if(keys.a||keys.arrowleft)dx--;if(keys.d||keys.arrowright)dx++;if(dx){const nx=player.x+dx*245*dt;if(!blocked(nx,player.y,PLAYER_HALF))player.x=nx;player.face=Math.sign(dx);player.walk+=dt*12;}player.x=Math.max(24,Math.min(936,player.x));const oldFeet=player.y;player.vy+=1450*dt;player.y+=player.vy*dt;player.grounded=false;if(player.y>=floor){player.y=floor;player.vy=0;player.grounded=true;}const landed=platformAt(player.x,player.y,oldFeet);if(landed){player.y=landed.y;player.vy=0;player.grounded=true;}if(player.y<floor-2200){player.y=floor-2200;player.vy=Math.max(0,player.vy);}cameraY=Math.min(0,Math.max(-2100,player.y-300));player.attack=Math.max(0,player.attack-dt);player.dash=Math.max(0,player.dash-dt);player.invuln=Math.max(0,player.invuln-dt);comboTimer=Math.max(0,comboTimer-dt);heavyCooldown=Math.max(0,heavyCooldown-dt);ultimateCooldown=Math.max(0,ultimateCooldown-dt);screenFlash=Math.max(0,screenFlash-dt);
       if(Math.abs(player.x-lastPlayerX)>3||Math.abs(player.y-lastPlayerY)>3){afkTimer=0;lastPlayerX=player.x;lastPlayerY=player.y;}else{afkTimer+=dt;if(afkTimer>=10&&enemies.length<5){spawn(['cup','monkey','shark'][Math.floor(Math.random()*3)],true);afkTimer=0;}}spawnTimer-=dt;if(spawnTimer<=0&&enemies.length<5&&!bossSpawned){spawnNext();spawnTimer=Math.max(.75,2.1-wave*.08);}if(kills>0&&kills%8===0)wave=Math.min(9,1+Math.floor(kills/8));
       for(const e of [...enemies]){const diff=player.x-e.x;e.face=Math.sign(diff)||e.face;const rage=e.type==='croc'?1+(e.phase-1)*.38:1;if(e.type==='croc'&&e.charge>0){e.charge-=dt;}if(e.type==='croc'&&e.phase>=2&&e.charge<=0&&Math.abs(diff)>105){e.x+=Math.sign(diff)*e.speed*115*rage*dt;if(Math.abs(diff)<150&&e.attackCd<=0){e.charge=.55;e.attackCd=e.phase===3?.85:1.25;burst(e.x,e.y-65,'#ff477e',16);}}else if(Math.abs(diff)>e.w*.55+28){const nx=e.x+Math.sign(diff)*e.speed*65*rage*dt;if(!blocked(nx,e.y,e.w*.22)){e.x=nx;}else{const wall=builds.find(b=>b.type==='wall'&&Math.abs(b.x-e.x)<65&&Math.abs(b.y-e.y)<65);if(wall&&e.attackCd<=0){wall.hp-=1;e.attackCd=.8;burst(wall.x,wall.y-25,'#ff477e',5);if(wall.hp<=0)builds.splice(builds.indexOf(wall),1);}}}else if(e.attackCd<=0&&player.invuln<=0&&player.jumpHeight<32){player.hp-=Math.round(e.damage*rage);player.invuln=.55;e.attackCd=e.type==='croc'&&e.phase===3?.72:1.05;burst(player.x,player.y-50,'#ff477e',9);$('toast').textContent='OUCH ! -'+Math.round(e.damage*rage);$('toast').classList.remove('show');void $('toast').offsetWidth;$('toast').classList.add('show');updateHud();if(player.hp<=0){player.hp=0;updateHud();end(false);}}e.attackCd-=dt;e.hit=Math.max(0,e.hit-dt);}
       for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life-=dt;}particles=particles.filter(p=>p.life>0);for(const p of pickups){p.life-=dt;p.spin+=dt*4;if(Math.hypot(player.x-p.x,player.y-p.y)<38){if(p.type==='heart'){player.hp=Math.min(player.maxHp,player.hp+24);$('toast').textContent='+24 PV';}else{ultimateCooldown=Math.max(0,ultimateCooldown-3);heavyCooldown=0;$('toast').textContent='CHARGE REÇUE !';}burst(p.x,p.y,p.type==='heart'?'#ff477e':'#50d9ff',14);p.life=0;updateHud();$('toast').classList.remove('show');void $('toast').offsetWidth;$('toast').classList.add('show');}}pickups=pickups.filter(p=>p.life>0);bossBanner=Math.max(0,bossBanner-dt);
