@@ -9,3 +9,6 @@
 .build-button:hover,.build-button.selected{border-color:var(--lime);background:#c7ff4520;color:var(--lime);box-shadow:0 0 14px #c7ff4520}
 canvas{cursor:crosshair}
 @media(max-width:600px){.build-label{width:100%;margin-bottom:3px}.build-button{flex:1;padding:9px 7px;font-size:8px}}
+
+/* Combat polish */
+.game-frame{position:relative;overflow:hidden}.game-frame:focus-within{border-color:#50d9ff}.control-card{transition:transform .18s,border-color .18s,background .18s}.control-card:hover{transform:translateY(-3px);border-color:#50d9ff;background:#14243a}.control-icon{filter:drop-shadow(0 0 8px #c7ff4540)}.toast{z-index:5;max-width:90%;white-space:nowrap}
