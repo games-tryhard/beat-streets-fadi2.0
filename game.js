@@ -61,7 +61,7 @@ function showEditGrid(p){
  for(let a=0;a<n;a++)for(let b=0;b<n;b++){
   const geo=new THREE.BoxGeometry(size*.92,.035,size*.92);
   const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x65d9ff,transparent:true,opacity:.23,side:THREE.DoubleSide}));
-  m.position.set(p.x+(a-(n-1)/2)*size,p.y+(p.type==='wall'?1.75:.2),p.z+(b-(n-1)/2)*size);
+  if(p.type==='wall')m.position.set(p.x+(a-(n-1)/2)*size,p.y+.45+(b-(n-1)/2)*size,p.z);else m.position.set(p.x+(a-(n-1)/2)*size,p.y+.2,p.z+(b-(n-1)/2)*size);
   S.add(m);editCells.push({a,b,m});
  }
  toast('ÉDITION : clique les cases, E pour confirmer');
@@ -87,8 +87,11 @@ function placeFortnitePiece(){
 }
 function tryEditCell(){
  if(!editMode||!editTarget)return;
- const n=editTarget.type==='wall'?3:2;
- const a=Math.floor(Math.random()*n),b=Math.floor(Math.random()*n);
+ const p=editTarget,n=p.type==='wall'?3:2,size=GRID/n;
+ ray.setFromCamera(ptr,C);
+ const plane=p.type==='wall'?new THREE.Plane(new THREE.Vector3(0,0,1),-p.z):new THREE.Plane(new THREE.Vector3(0,1,0),-(p.y+.2));
+ const hitPoint=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,hitPoint))return;
+ const a=Math.floor((hitPoint.x-(p.x-GRID/2))/size),b=p.type==='wall'?Math.floor((hitPoint.y-(p.y+.45-GRID/2))/size):Math.floor((hitPoint.z-(p.z-GRID/2))/size);
  const c=editCells.find(v=>v.a===a&&v.b===b);
  if(c){c.selected=!c.selected;c.m.material.color.set(c.selected?0xffd34e:0x65d9ff);c.m.material.opacity=c.selected?.72:.23;}
 }
